@@ -98,7 +98,7 @@ def ensure_voice_model(voice_name: str, voices_dir: Path) -> tuple[Path, Path]:
 
 def main() -> int:
     """CLI entry point for downloading the configured (or specified) Piper TTS voice."""
-    parser = argparse.ArgumentParser(description="Download Piper TTS voice models for PipitATC.")
+    parser = argparse.ArgumentParser(description="Download Piper TTS voice models for PypitATC.")
     parser.add_argument(
         "--voice",
         type=str,

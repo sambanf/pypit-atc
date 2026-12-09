@@ -1,4 +1,4 @@
-"""Configuration loader and validator for PipitATC."""
+"""Configuration loader and validator for PypitATC."""
 
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ class SimConnectConfig:
 
 @dataclass(slots=True)
 class AppConfig:
-    """Top-level PipitATC application configuration."""
+    """Top-level PypitATC application configuration."""
 
     ptt_key: str = "right_ctrl"
     aircraft_callsign: str = "N172SP"

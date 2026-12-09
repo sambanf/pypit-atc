@@ -100,7 +100,7 @@ class TelemetryReader:
             raise TelemetryError(
                 "Could not connect to Microsoft Flight Simulator 2024 via SimConnect. "
                 "Make sure MSFS 2024 is running and you are loaded into a flight, "
-                "or launch PipitATC with --mock-sim to test offline."
+                "or launch PypitATC with --mock-sim to test offline."
             ) from exc
 
     def _detect_heading_unit_is_radians(self) -> bool:

@@ -1,6 +1,6 @@
-# PipitATC — Local AI ATC Companion for MSFS 2024
+# PypitATC — Local AI ATC Companion for MSFS 2024
 
-**PipitATC** is a 100% local, offline AI Air Traffic Control (ATC) companion for **Microsoft Flight Simulator 2024**. Hold your Push-to-Talk (PTT) key, speak naturally to ATC, and hear crisp, realistic aviation radio responses powered entirely by local AI models running on your own PC — no subscriptions, no cloud API keys, and no external FFmpeg installation required.
+**PypitATC** is a 100% local, offline AI Air Traffic Control (ATC) companion for **Microsoft Flight Simulator 2024**. Hold your Push-to-Talk (PTT) key, speak naturally to ATC, and hear crisp, realistic aviation radio responses powered entirely by local AI models running on your own PC — no subscriptions, no cloud API keys, and no external FFmpeg installation required.
 
 ---
 
@@ -35,7 +35,7 @@
 
 ## 3. System Prerequisites
 
-Before installing PipitATC, make sure you have:
+Before installing PypitATC, make sure you have:
 
 1. **Windows 10 or Windows 11** (64-bit)
 2. **Python 3.12 (64-bit):** Download from [python.org/downloads](https://www.python.org/downloads/). During installation, make sure to check **"Add python.exe to PATH"**.
@@ -46,7 +46,7 @@ Before installing PipitATC, make sure you have:
 
 ## 4. Quick Installation Guide
 
-1. **Clone or download** this repository to a folder on your PC (for example, `E:\PipitATC`).
+1. **Clone or download** this repository to a folder on your PC (for example, `E:\PypitATC`).
 2. **Double-click `setup.bat`** (or run it from Command Prompt / PowerShell).
    * `setup.bat` automatically creates a `.venv` virtual environment, installs all Python dependencies from `requirements.txt`, creates your `config.json` from `config.example.json`, and downloads the default Piper TTS voice model into `voices/`.
 3. **Download an Ollama ATC model** by opening PowerShell or Command Prompt and running:
@@ -54,7 +54,7 @@ Before installing PipitATC, make sure you have:
    ollama pull qwen2.5:3b
    ```
    *(You can also use `gemma3:4b` or another local model — just update `llm.model` in `config.json`.)*
-4. **Launch PipitATC:**
+4. **Launch PypitATC:**
    * Load into a flight in **MSFS 2024**, then double-click **`run.bat`**.
    * Hold your PTT key (default: **Right Ctrl**), speak your radio call, and release to hear ATC respond!
 
@@ -64,18 +64,18 @@ Before installing PipitATC, make sure you have:
 
 ### Useful Launch Commands
 
-Run these from a terminal inside the `PipitATC` folder:
+Run these from a terminal inside the `PypitATC` folder:
 
 | Command | What it does |
 | :--- | :--- |
-| `run.bat` | Starts PipitATC connected to live MSFS 2024 telemetry. |
+| `run.bat` | Starts PypitATC connected to live MSFS 2024 telemetry. |
 | `run.bat --mock-sim` | Runs with simulated aircraft telemetry (parked at KSEA) so you can test Mic -> STT -> Ollama -> TTS without opening MSFS 2024. |
 | `run.bat --list-devices` | Prints all detected microphones and speakers/headsets with their device index numbers. |
 | `run.bat --mock-sim --text-mode` | Lets you type radio calls in the terminal (no microphone or MSFS needed) to test Ollama + Piper TTS + VHF radio audio. |
 
 ### Understanding `config.json`
 
-After running `setup.bat`, edit `config.json` with Notepad or any text editor to customize PipitATC:
+After running `setup.bat`, edit `config.json` with Notepad or any text editor to customize PypitATC:
 
 ```json
 {
@@ -139,7 +139,7 @@ After running `setup.bat`, edit `config.json` with Notepad or any text editor to
 
 ### "Could not connect to Microsoft Flight Simulator 2024 via SimConnect"
 * Make sure **MSFS 2024 is running** and you are loaded into the cockpit (not stuck on the main menu).
-* If you just want to test PipitATC without launching the simulator, run `run.bat --mock-sim`.
+* If you just want to test PypitATC without launching the simulator, run `run.bat --mock-sim`.
 
 ### "Cannot reach Ollama at http://localhost:11434" or "model is not installed"
 * Ensure the **Ollama** application is running in your Windows system tray, or start it manually with `ollama serve`.
@@ -158,7 +158,7 @@ After running `setup.bat`, edit `config.json` with Notepad or any text editor to
 2. Open `config.json` and set `"input_device": 1` and `"output_device": 4` (using your own numbers).
 
 ### Push-to-Talk Key Does Not Trigger While MSFS Is Focused
-* PipitATC uses `pynput`, which normally works without Administrator privileges. However, if you run MSFS 2024 **as Administrator**, Windows blocks non-elevated apps from seeing global keystrokes. Either run MSFS 2024 normally (non-admin) or launch `run.bat` from an elevated terminal.
+* PypitATC uses `pynput`, which normally works without Administrator privileges. However, if you run MSFS 2024 **as Administrator**, Windows blocks non-elevated apps from seeing global keystrokes. Either run MSFS 2024 normally (non-admin) or launch `run.bat` from an elevated terminal.
 
 ### Piper Voice Download Failed During `setup.bat`
 * Make sure you have an active internet connection for the initial download, then retry:
@@ -171,7 +171,7 @@ After running `setup.bat`, edit `config.json` with Notepad or any text editor to
 ## Project Structure
 
 ```text
-PipitATC/
+PypitATC/
 ├── .gitignore
 ├── README.md
 ├── requirements.txt

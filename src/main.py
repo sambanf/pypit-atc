@@ -1,4 +1,4 @@
-"""Main entry point and Push-to-Talk ATC loop for PipitATC."""
+"""Main entry point and Push-to-Talk ATC loop for PypitATC."""
 
 from __future__ import annotations
 
@@ -21,8 +21,8 @@ from src.tts import LocalTTS, TTSError
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse command-line arguments."""
     parser = argparse.ArgumentParser(
-        prog="pipit-atc",
-        description="PipitATC — Local offline AI ATC companion for Microsoft Flight Simulator 2024.",
+        prog="pypit-atc",
+        description="PypitATC — Local offline AI ATC companion for Microsoft Flight Simulator 2024.",
     )
     parser.add_argument(
         "--config",
@@ -53,7 +53,7 @@ def _print_banner(cfg: AppConfig, mock_sim: bool, text_mode: bool) -> None:
     sim_label = "MOCK MODE (--mock-sim)" if mock_sim else "MSFS 2024 (SimConnect)"
     input_label = "Terminal text input (--text-mode)" if text_mode else f"Hold [{cfg.ptt_key}]"
     print("=" * 64)
-    print(f"  PipitATC v{__version__} — Local AI ATC Companion")
+    print(f"  PypitATC v{__version__} — Local AI ATC Companion")
     print("=" * 64)
     print(f"  Callsign    : {cfg.aircraft_callsign} ({cfg.llm.phraseology})")
     print(f"  Telemetry   : {sim_label}")
@@ -84,7 +84,7 @@ def run_app(args: argparse.Namespace) -> int:
 
     def _handle_sigint(_signum: int, _frame: object) -> None:
         stop_event.set()
-        print("\n[PipitATC] Shutting down...", flush=True)
+        print("\n[PypitATC] Shutting down...", flush=True)
 
     signal.signal(signal.SIGINT, _handle_sigint)
 
@@ -136,7 +136,7 @@ def run_app(args: argparse.Namespace) -> int:
                     break
                 if pilot_text.lower() == "reset":
                     atc_brain.clear_history()
-                    print("[PipitATC] Conversation history cleared.\n", flush=True)
+                    print("[PypitATC] Conversation history cleared.\n", flush=True)
                     continue
             else:
                 try:
@@ -193,11 +193,11 @@ def run_app(args: argparse.Namespace) -> int:
 
             print(flush=True)
     except KeyboardInterrupt:
-        print("\n[PipitATC] Shutting down...", flush=True)
+        print("\n[PypitATC] Shutting down...", flush=True)
     finally:
         telemetry_reader.close()
 
-    print("[PipitATC] Radio off. Fly safe!", flush=True)
+    print("[PypitATC] Radio off. Fly safe!", flush=True)
     return 0
 
 

@@ -2,7 +2,7 @@
 setlocal enabledelayedexpansion
 
 echo ============================================================
-echo   PipitATC - Local AI ATC Companion Setup (MSFS 2024)
+echo   PypitATC - Local AI ATC Companion Setup (MSFS 2024)
 echo ============================================================
 echo.
 
@@ -83,7 +83,7 @@ echo.
 echo Next steps:
 echo   1. Make sure Ollama is installed and running ^(https://ollama.com^)
 echo   2. Pull the default ATC model:   ollama pull qwen2.5:3b
-echo   3. Launch PipitATC using:        run.bat
+echo   3. Launch PypitATC using:        run.bat
 echo      Or test without MSFS using:   run.bat --mock-sim
 echo.
 pause

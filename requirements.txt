@@ -1,4 +1,4 @@
-# PipitATC Dependencies (Python 3.12, Windows 64-bit)
+# PypitATC Dependencies (Python 3.12, Windows 64-bit)
 # All packages install cleanly via pip without requiring external FFmpeg binaries.
 
 SimConnect>=0.4.26

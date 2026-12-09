@@ -5,7 +5,7 @@ cd /d "%~dp0"
 
 if not exist ".venv\Scripts\python.exe" (
     echo [ERROR] Virtual environment not found.
-    echo Please run setup.bat first to install PipitATC.
+    echo Please run setup.bat first to install PypitATC.
     pause
     exit /b 1
 )
@@ -15,7 +15,7 @@ set "EXIT_CODE=%errorlevel%"
 
 if not "%EXIT_CODE%"=="0" (
     echo.
-    echo [PipitATC exited with code %EXIT_CODE%]
+    echo [PypitATC exited with code %EXIT_CODE%]
     pause
 )
 
