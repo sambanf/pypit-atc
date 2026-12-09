@@ -44,7 +44,7 @@ class LLMConfig:
     """Local Ollama ATC brain settings."""
 
     ollama_url: str = "http://localhost:11434/api/chat"
-    model: str = "qwen2.5:3b"
+    model: str = "qwen2.5:1.5b"
     timeout_seconds: int = 60
     temperature: float = 0.3
     max_history_turns: int = 8

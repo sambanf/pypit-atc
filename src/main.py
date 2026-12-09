@@ -41,6 +41,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="List available microphone and speaker/headset devices and exit.",
     )
     parser.add_argument(
+        "--model",
+        type=str,
+        default=None,
+        help="Override Ollama model name (e.g., qwen2.5:1.5b or qwen2.5:3b).",
+    )
+    parser.add_argument(
         "--text-mode",
         action="store_true",
         help="Type pilot transmissions in the terminal instead of using Push-to-Talk microphone.",
@@ -76,6 +82,9 @@ def run_app(args: argparse.Namespace) -> int:
     except ConfigError as exc:
         print(f"[CONFIG ERROR] {exc}", file=sys.stderr)
         return 1
+
+    if args.model:
+        cfg.llm.model = args.model.strip()
 
     mock_sim = bool(args.mock_sim or cfg.simconnect.mock_mode)
     _print_banner(cfg, mock_sim=mock_sim, text_mode=args.text_mode)

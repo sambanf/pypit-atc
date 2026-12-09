@@ -17,7 +17,7 @@
   },
   "llm": {
     "ollama_url": "http://localhost:11434/api/chat",
-    "model": "qwen2.5:3b",
+    "model": "qwen2.5:1.5b",
     "timeout_seconds": 60,
     "temperature": 0.3,
     "max_history_turns": 8,

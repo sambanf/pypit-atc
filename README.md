@@ -51,9 +51,9 @@ Before installing PypitATC, make sure you have:
    * `setup.bat` automatically creates a `.venv` virtual environment, installs all Python dependencies from `requirements.txt`, creates your `config.json` from `config.example.json`, and downloads the default Piper TTS voice model into `voices/`.
 3. **Download an Ollama ATC model** by opening PowerShell or Command Prompt and running:
    ```powershell
-   ollama pull qwen2.5:3b
+   ollama pull qwen2.5:1.5b
    ```
-   *(You can also use `gemma3:4b` or another local model — just update `llm.model` in `config.json`.)*
+   *(For higher accuracy on stronger hardware, you can also pull `qwen2.5:3b` or `gemma3:4b` and switch anytime with `--model` or `config.json`.)*
 4. **Launch PypitATC:**
    * Load into a flight in **MSFS 2024**, then double-click **`run.bat`**.
    * Hold your PTT key (default: **Right Ctrl**), speak your radio call, and release to hear ATC respond!
@@ -72,6 +72,7 @@ Run these from a terminal inside the `PypitATC` folder:
 | `run.bat --mock-sim` | Runs with simulated aircraft telemetry (parked at KSEA) so you can test Mic -> STT -> Ollama -> TTS without opening MSFS 2024. |
 | `run.bat --list-devices` | Prints all detected microphones and speakers/headsets with their device index numbers. |
 | `run.bat --mock-sim --text-mode` | Lets you type radio calls in the terminal (no microphone or MSFS needed) to test Ollama + Piper TTS + VHF radio audio. |
+| `run.bat --model qwen2.5:3b` | Overrides the Ollama model for this session (e.g., switch between `qwen2.5:1.5b` and `qwen2.5:3b`). |
 
 ### Understanding `config.json`
 
@@ -97,7 +98,7 @@ After running `setup.bat`, edit `config.json` with Notepad or any text editor to
   },
   "llm": {
     "ollama_url": "http://localhost:11434/api/chat",
-    "model": "qwen2.5:3b",
+    "model": "qwen2.5:1.5b",
     "timeout_seconds": 60,
     "temperature": 0.3,
     "max_history_turns": 8,
@@ -127,7 +128,7 @@ After running `setup.bat`, edit `config.json` with Notepad or any text editor to
 * **`aircraft_callsign`**: Your default callsign (e.g., `"N172SP"`, `"Skyhawk 421"`, `"Speedbird 117"`).
 * **`audio.input_device` / `audio.output_device`**: Leave as `null` to use your Windows default microphone and headset, or set to a specific device index number shown by `run.bat --list-devices` (e.g., `2`).
 * **`stt.model_size`**: `"tiny.en"` (fastest), `"base.en"` (recommended balance), or `"small.en"` (higher accuracy). Models are downloaded automatically into `models/whisper/`.
-* **`llm.model`**: Any Ollama chat model you have pulled locally (e.g., `"qwen2.5:3b"`, `"gemma3:4b"`, `"llama3.2:3b"`).
+* **`llm.model`**: Any Ollama chat model you have pulled locally (e.g., `"qwen2.5:1.5b"` for lightweight PCs, or `"qwen2.5:3b"` / `"gemma3:4b"` for stronger hardware). You can also override it per run with `--model`.
 * **`llm.phraseology`**: Set to `"FAA"` (US style) or `"ICAO"` (international style).
 * **`llm.max_history_turns`**: Number of recent pilot/ATC exchanges remembered (default `8`, recommended `6`–`10`).
 * **`tts.voice_name`**: Any official Piper voice from `rhasspy/piper-voices` (e.g., `"en_US-lessac-medium"`, `"en_US-ryan-medium"`, `"en_GB-alan-medium"`). Missing voices are downloaded automatically into `voices/`.

@@ -82,7 +82,8 @@ echo ============================================================
 echo.
 echo Next steps:
 echo   1. Make sure Ollama is installed and running ^(https://ollama.com^)
-echo   2. Pull the default ATC model:   ollama pull qwen2.5:3b
+echo   2. Pull an ATC model:            ollama pull qwen2.5:1.5b  ^(lightweight^)
+echo                                    or: ollama pull qwen2.5:3b ^(higher accuracy^)
 echo   3. Launch PypitATC using:        run.bat
 echo      Or test without MSFS using:   run.bat --mock-sim
 echo.
