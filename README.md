@@ -105,8 +105,10 @@ After running `setup.bat`, edit `config.json` with Notepad or any text editor to
     "phraseology": "FAA"
   },
   "tts": {
+    "backend": "auto",
     "voice_name": "en_US-lessac-medium",
     "voices_dir": "voices",
+    "sapi_voice": null,
     "length_scale": 0.95,
     "vhf_filter_enabled": true,
     "vhf_lowcut_hz": 300.0,
@@ -131,7 +133,8 @@ After running `setup.bat`, edit `config.json` with Notepad or any text editor to
 * **`llm.model`**: Any Ollama chat model you have pulled locally (e.g., `"qwen2.5:1.5b"` for lightweight PCs, or `"qwen2.5:3b"` / `"gemma3:4b"` for stronger hardware). You can also override it per run with `--model`.
 * **`llm.phraseology`**: Set to `"FAA"` (US style) or `"ICAO"` (international style).
 * **`llm.max_history_turns`**: Number of recent pilot/ATC exchanges remembered (default `8`, recommended `6`–`10`).
-* **`tts.voice_name`**: Any official Piper voice from `rhasspy/piper-voices` (e.g., `"en_US-lessac-medium"`, `"en_US-ryan-medium"`, `"en_GB-alan-medium"`). Missing voices are downloaded automatically into `voices/`.
+* **`tts.backend`**: `"auto"` (default — uses Piper TTS and automatically falls back to Windows' built-in signed SAPI5 voice if Application Control blocks Piper's native `espeakbridge` DLL), `"piper"`, or `"windows"`.
+* **`tts.voice_name`** / **`tts.sapi_voice`**: Piper voice name (e.g., `"en_US-lessac-medium"`, `"en_US-lessac-low"`) or Windows SAPI5 voice name (e.g., `"Microsoft Zira Desktop"`, `"Microsoft Hazel Desktop"`). Missing Piper voices are downloaded automatically into `voices/`.
 * **`tts.vhf_filter_enabled` / `tts.vhf_noise_level`**: Toggle the 300–3400 Hz VHF radio effect or adjust static level (`0.0` for clean bandpass audio with no static).
 
 ---

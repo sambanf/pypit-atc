@@ -53,10 +53,12 @@ class LLMConfig:
 
 @dataclass(slots=True)
 class TTSConfig:
-    """Local Piper TTS and VHF radio audio effect settings."""
+    """Local Piper TTS (with Windows SAPI5 fallback) and VHF radio audio effect settings."""
 
+    backend: str = "auto"
     voice_name: str = "en_US-lessac-medium"
     voices_dir: str = "voices"
+    sapi_voice: str | None = None
     length_scale: float = 0.95
     vhf_filter_enabled: bool = True
     vhf_lowcut_hz: float = 300.0
@@ -132,6 +134,9 @@ def _validate_config(cfg: AppConfig) -> None:
     if not (0.0 <= cfg.llm.temperature <= 2.0):
         raise ConfigError("llm.temperature must be between 0.0 and 2.0.")
 
+    if cfg.tts.backend.lower() not in ("auto", "piper", "windows"):
+        raise ConfigError("tts.backend must be 'auto', 'piper', or 'windows'.")
+    cfg.tts.backend = cfg.tts.backend.lower()
     if cfg.tts.vhf_lowcut_hz <= 0 or cfg.tts.vhf_highcut_hz <= cfg.tts.vhf_lowcut_hz:
         raise ConfigError("tts.vhf_lowcut_hz must be > 0 and < tts.vhf_highcut_hz.")
     if not (0.0 <= cfg.tts.vhf_noise_level <= 0.25):

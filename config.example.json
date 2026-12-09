@@ -24,8 +24,10 @@
     "phraseology": "FAA"
   },
   "tts": {
+    "backend": "auto",
     "voice_name": "en_US-lessac-medium",
     "voices_dir": "voices",
+    "sapi_voice": null,
     "length_scale": 0.95,
     "vhf_filter_enabled": true,
     "vhf_lowcut_hz": 300.0,
