@@ -1,0 +1,67 @@
+name: Build Windows Installer & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build .NET 10 launcher executables
+        shell: cmd
+        run: installer\build_launchers.bat
+
+      - name: Ensure Inno Setup 6 is available
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          if (-not (Test-Path $iscc)) {
+            throw "Inno Setup 6 (ISCC.exe) not found after install."
+          }
+          echo "ISCC_EXE=$iscc" >> $env:GITHUB_ENV
+
+      - name: Compile Inno Setup Windows installer
+        shell: pwsh
+        run: |
+          & "$env:ISCC_EXE" "installer\PypitATC.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build portable Windows .zip package
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File "installer\build_zip.ps1"
+
+      # NOTE: Once SignPath Foundation approves PypitATC, submit PypitATC.exe,
+      # PypitATC-Setup.exe, and dist/PypitATC-Setup-*.exe here using
+      # signpath/github-action-submit-signing-request@v2.
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: PypitATC-Windows-Artifacts
+          path: |
+            PypitATC.exe
+            PypitATC-Setup.exe
+            dist/PypitATC-Setup-*.exe
+            dist/PypitATC-*-Windows.zip
+          if-no-files-found: error

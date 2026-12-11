@@ -9,6 +9,7 @@ import threading
 import time
 
 from src import __version__
+from src.airport_db import AirportDatabase
 from src.audio_io import AudioIO, AudioIOError, list_audio_devices
 from src.config import AppConfig, ConfigError, load_config
 from src.llm_atc import LLMError, OllamaATC
@@ -51,6 +52,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Type pilot transmissions in the terminal instead of using Push-to-Talk microphone.",
     )
+    parser.add_argument(
+        "--settings",
+        action="store_true",
+        help="Open the desktop Settings UI to edit config.json before launching.",
+    )
     return parser.parse_args(argv)
 
 
@@ -77,6 +83,13 @@ def run_app(args: argparse.Namespace) -> int:
         print(list_audio_devices())
         return 0
 
+    if args.settings:
+        from src.settings_ui import open_settings_ui
+
+        should_launch = open_settings_ui(config_path=args.config, allow_launch=True)
+        if not should_launch:
+            return 0
+
     try:
         cfg = load_config(args.config)
     except ConfigError as exc:
@@ -97,7 +110,10 @@ def run_app(args: argparse.Namespace) -> int:
 
     signal.signal(signal.SIGINT, _handle_sigint)
 
-    telemetry_reader = TelemetryReader(cfg.simconnect, mock_mode=mock_sim)
+    airport_db = AirportDatabase(cfg.resolve_path("models/airports"))
+    telemetry_reader = TelemetryReader(
+        cfg.simconnect, mock_mode=mock_sim, airport_db=airport_db
+    )
     atc_brain = OllamaATC(cfg.llm, aircraft_callsign=cfg.aircraft_callsign)
     tts_engine = LocalTTS(cfg.tts, voices_dir=cfg.resolve_path(cfg.tts.voices_dir))
     stt_engine = LocalSTT(cfg.stt, download_root=cfg.resolve_path(cfg.stt.download_root))
@@ -105,13 +121,15 @@ def run_app(args: argparse.Namespace) -> int:
     try:
         audio_io = AudioIO(cfg.audio, ptt_key=cfg.ptt_key)
 
+        print("[Init] Checking offline airport database...", flush=True)
+        airport_db.ensure_ready(allow_download=True)
+
         print("[Init] Checking Ollama connection...", flush=True)
         atc_brain.check_connection()
 
         print("[Init] Connecting telemetry...", flush=True)
         telemetry_reader.connect()
-        snapshot = telemetry_reader.read()
-        print(f"[Init] Telemetry OK: {snapshot.summary_line()}", flush=True)
+        print("[Init] Telemetry connected (fetches from MSFS only when PTT is pressed).", flush=True)
 
         if not args.text_mode:
             print("[Init] Loading faster-whisper STT model...", flush=True)
@@ -133,6 +151,7 @@ def run_app(args: argparse.Namespace) -> int:
     try:
         while not stop_event.is_set():
             pilot_text = ""
+            telemetry = None
 
             if args.text_mode:
                 try:
@@ -147,9 +166,33 @@ def run_app(args: argparse.Namespace) -> int:
                     atc_brain.clear_history()
                     print("[PypitATC] Conversation history cleared.\n", flush=True)
                     continue
-            else:
                 try:
-                    audio = audio_io.record_push_to_talk(stop_event=stop_event)
+                    telemetry = telemetry_reader.read()
+                    print(f"[SIM]   {telemetry.summary_line()}", flush=True)
+                except TelemetryError as exc:
+                    print(f"[TELEMETRY ERROR] {exc}", file=sys.stderr)
+                    continue
+            else:
+                ptt_snapshot: list[object] = [None]
+                ptt_error: list[TelemetryError | None] = [None]
+                ptt_thread: list[threading.Thread | None] = [None]
+
+                def _fetch_on_ptt_press() -> None:
+                    def _worker() -> None:
+                        try:
+                            ptt_snapshot[0] = telemetry_reader.read()
+                        except TelemetryError as exc:
+                            ptt_error[0] = exc
+
+                    thread = threading.Thread(target=_worker, daemon=True)
+                    ptt_thread[0] = thread
+                    thread.start()
+
+                try:
+                    audio = audio_io.record_push_to_talk(
+                        stop_event=stop_event,
+                        on_ptt_press=_fetch_on_ptt_press,
+                    )
                 except AudioIOError as exc:
                     print(f"[AUDIO ERROR] {exc}", file=sys.stderr)
                     time.sleep(1.0)
@@ -172,13 +215,16 @@ def run_app(args: argparse.Namespace) -> int:
                     continue
                 print(f"[PILOT] ({time.monotonic() - t0:.2f}s) {pilot_text}", flush=True)
 
-            # Read live aircraft telemetry for this transmission.
-            try:
-                telemetry = telemetry_reader.read()
+                if ptt_thread[0] is not None:
+                    ptt_thread[0].join(timeout=max(2.0, cfg.simconnect.poll_timeout_seconds))
+                if ptt_error[0] is not None:
+                    print(f"[TELEMETRY ERROR] {ptt_error[0]}", file=sys.stderr)
+                    continue
+                if ptt_snapshot[0] is None:
+                    print("[TELEMETRY ERROR] Timed out reading telemetry on PTT press.", file=sys.stderr)
+                    continue
+                telemetry = ptt_snapshot[0]
                 print(f"[SIM]   {telemetry.summary_line()}", flush=True)
-            except TelemetryError as exc:
-                print(f"[TELEMETRY ERROR] {exc}", file=sys.stderr)
-                continue
 
             # Query local Ollama ATC brain.
             t_llm = time.monotonic()

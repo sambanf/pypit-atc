@@ -32,6 +32,8 @@ def _build_system_prompt(phraseology: str, telemetry_block: str) -> str:
         "- Keep transmissions crisp, realistic, and brief (1 to 3 short sentences maximum).\n"
         "- Address the pilot by their callsign and respond appropriately to their phase of flight "
         "(Clearance, Ground, Tower, Departure, Approach, or Center) using the live aircraft telemetry below.\n"
+        "- Always use the exact airport ICAO/name, runways, active runway, tuned COM1 facility/station, "
+        "wind, and altimeter/QNH reported in the live telemetry below. Never invent or substitute a different airport or runway.\n"
         "- If a pilot transmission is unclear or incomplete, respond with 'Say again' and their callsign.\n"
         "\n"
         "LIVE AIRCRAFT TELEMETRY:\n"

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -105,9 +106,14 @@ class AudioIO:
             return pressed_key.char.lower() == (self._target_key.char or "").lower()
         return False
 
-    def record_push_to_talk(self, stop_event: threading.Event | None = None) -> np.ndarray | None:
+    def record_push_to_talk(
+        self,
+        stop_event: threading.Event | None = None,
+        on_ptt_press: Callable[[], None] | None = None,
+    ) -> np.ndarray | None:
         """Block until the user holds and releases the PTT key, returning mono float32 audio.
 
+        If ``on_ptt_press`` is provided, it is invoked once immediately when PTT is pressed.
         Returns ``None`` if interrupted via ``stop_event`` or if the press was too short.
         """
         press_event = threading.Event()
@@ -136,6 +142,8 @@ class AudioIO:
                     return None
 
             print(f"[PTT] Transmitting... (hold [{self.ptt_key_name}], release to send)", flush=True)
+            if on_ptt_press is not None:
+                on_ptt_press()
             chunks: list[np.ndarray] = []
 
             def audio_callback(

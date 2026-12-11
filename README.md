@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="installer/logo.jpg" alt="PypitATC — Local AI Flight Simulator ATC" width="260" />
+</p>
+
 # PypitATC — Local AI ATC Companion for MSFS 2024
 
 **PypitATC** is a 100% local, offline AI Air Traffic Control (ATC) companion for **Microsoft Flight Simulator 2024**. Hold your Push-to-Talk (PTT) key, speak naturally to ATC, and hear crisp, realistic aviation radio responses powered entirely by local AI models running on your own PC — no subscriptions, no cloud API keys, and no external FFmpeg installation required.
@@ -46,17 +50,25 @@ Before installing PypitATC, make sure you have:
 
 ## 4. Quick Installation Guide
 
-1. **Clone or download** this repository to a folder on your PC (for example, `E:\PypitATC`).
-2. **Double-click `setup.bat`** (or run it from Command Prompt / PowerShell).
-   * `setup.bat` automatically creates a `.venv` virtual environment, installs all Python dependencies from `requirements.txt`, creates your `config.json` from `config.example.json`, and downloads the default Piper TTS voice model into `voices/`.
-3. **Download an Ollama ATC model** by opening PowerShell or Command Prompt and running:
+### Option A: Guided GUI Setup Wizard (Recommended)
+
+1. **Download the latest `.zip` release** (`PypitATC-*-Windows.zip`) from the **GitHub Releases** page (or clone this repository) and **extract** the `PypitATC` folder to a permanent location on your PC (for example, `C:\Users\<YourName>\PypitATC`).
+2. **Double-click `install.bat`** inside the extracted folder to open the **PypitATC Setup Wizard**:
+   * Checks prerequisites (Python 3.12 & Ollama, with one-click `winget` install if missing).
+   * Lets you pick your Aircraft Callsign, FAA/ICAO phraseology, and Ollama ATC model (`qwen2.5:1.5b` or `qwen2.5:3b`).
+   * Automatically creates `.venv`, installs dependencies, downloads the Piper voice and offline worldwide Airport Database (runways & frequencies), pulls the Ollama model, and creates **Desktop & Start Menu shortcuts** with the PypitATC icon.
+3. **Launch PypitATC** from your Desktop or Start Menu shortcut:
+   * Opens the **PypitATC Launcher** GUI — works even when MSFS 2024, Ollama, or models are offline so you can check readiness status, download missing models via **Setup / Models**, and customize all settings before clicking **Launch ATC**.
+
+### Option B: Command-Line Setup (`setup.bat`)
+
+1. **Double-click `setup.bat`** to create `.venv`, install Python dependencies, create `config.json`, download the default Piper TTS voice, and index the offline Airport Database.
+2. **Download an Ollama ATC model:**
    ```powershell
    ollama pull qwen2.5:1.5b
    ```
-   *(For higher accuracy on stronger hardware, you can also pull `qwen2.5:3b` or `gemma3:4b` and switch anytime with `--model` or `config.json`.)*
-4. **Launch PypitATC:**
-   * Load into a flight in **MSFS 2024**, then double-click **`run.bat`**.
-   * Hold your PTT key (default: **Right Ctrl**), speak your radio call, and release to hear ATC respond!
+3. **Configure & Launch:**
+   * Double-click **`settings.bat`** to open the PypitATC Launcher & Settings UI, or launch **`run.bat`** directly while in MSFS 2024.
 
 ---
 
@@ -68,7 +80,10 @@ Run these from a terminal inside the `PypitATC` folder:
 
 | Command | What it does |
 | :--- | :--- |
-| `run.bat` | Starts PypitATC connected to live MSFS 2024 telemetry. |
+| `install.bat` | Opens the interactive GUI Setup Wizard (dependencies, airport DB, voice, Ollama model, shortcuts). |
+| `settings.bat` | Opens the **PypitATC Launcher** GUI (live readiness status, visual `config.json` editor, and **Launch ATC**). |
+| `run.bat` | Starts PypitATC connected to live MSFS 2024 telemetry (fetches from SimConnect only when PTT is pushed). |
+| `run.bat --settings` | Opens the Settings UI first, with a **Save & Launch ATC** button. |
 | `run.bat --mock-sim` | Runs with simulated aircraft telemetry (parked at KSEA) so you can test Mic -> STT -> Ollama -> TTS without opening MSFS 2024. |
 | `run.bat --list-devices` | Prints all detected microphones and speakers/headsets with their device index numbers. |
 | `run.bat --mock-sim --text-mode` | Lets you type radio calls in the terminal (no microphone or MSFS needed) to test Ollama + Piper TTS + VHF radio audio. |
@@ -179,19 +194,40 @@ PypitATC/
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
-├── setup.bat
-├── run.bat
+├── install.bat                 # Guided GUI Setup Wizard launcher
+├── setup.bat                   # Command-line setup script
+├── settings.bat                # PypitATC Launcher & Settings UI
+├── run.bat                     # Direct CLI launch for live ATC session
 ├── config.example.json
-├── models/                 # Local Whisper models (gitignored)
-├── voices/                 # Piper TTS .onnx & .onnx.json files (gitignored)
+├── installer/
+│   ├── build_zip.ps1           # Builds Smart-App-Control-friendly Windows .zip
+│   ├── build_launchers.bat     # Builds .NET 10 PypitATC.exe & PypitATC-Setup.exe
+│   ├── build_installer.bat     # Compiles Inno Setup .exe installer
+│   ├── build_logo_assets.ps1   # Generates pypit_atc.ico & UI logo PNG from logo.jpg
+│   ├── PypitATC.iss            # Inno Setup 6 installer script
+│   ├── PypitATC.Launcher/      # .NET 10 Launcher .csproj
+│   └── PypitATC.Setup/         # .NET 10 Setup Launcher .csproj
+├── models/                     # Local Whisper & offline Airport DB (gitignored)
+├── voices/                     # Piper TTS .onnx & .onnx.json files (gitignored)
 └── src/
     ├── __init__.py
-    ├── main.py             # Entry point & PTT -> STT -> Telemetry -> LLM -> TTS loop
-    ├── config.py           # Configuration loader & validator
-    ├── telemetry.py        # MSFS 2024 SimConnect telemetry reader + mock mode
-    ├── audio_io.py         # Push-to-Talk recorder & audio playback (sounddevice/pynput)
-    ├── stt.py              # Local Speech-to-Text (faster-whisper, no FFmpeg)
-    ├── llm_atc.py          # Local Ollama client with FAA/ICAO ATC prompt & history
-    ├── tts.py              # Local Piper TTS + 300-3400 Hz VHF radio filter
-    └── model_downloader.py # Automatic Piper TTS voice downloader
+    ├── main.py                 # Entry point & PTT -> STT -> Telemetry -> LLM -> TTS loop
+    ├── settings_ui.py          # PypitATC Launcher & Settings GUI
+    ├── installer_ui.py         # Interactive GUI Setup & Model Downloader Wizard
+    ├── airport_db.py           # Offline worldwide OurAirports SQLite database
+    ├── config.py               # Configuration loader & validator
+    ├── telemetry.py            # MSFS 2024 SimConnect telemetry reader + mock mode
+    ├── audio_io.py             # Push-to-Talk recorder & audio playback (sounddevice/pynput)
+    ├── stt.py                  # Local Speech-to-Text (faster-whisper, no FFmpeg)
+    ├── llm_atc.py              # Local Ollama client with FAA/ICAO ATC prompt & history
+    ├── tts.py                  # Local Piper TTS + Windows SAPI5 fallback + VHF filter
+    └── model_downloader.py     # Automatic Piper TTS voice downloader
 ```
+
+---
+
+## License & Code Signing Policy
+
+* **License:** PypitATC is open-source software licensed under the [MIT License](LICENSE).
+* **Code Signing:** Free code signing for official Windows releases is provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+* **Team & Privacy:** Maintained by `sambanf` (commit & release approval). PypitATC runs 100% locally and does not send any user audio, telemetry, or personal data to external servers.

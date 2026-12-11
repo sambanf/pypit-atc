@@ -188,3 +188,13 @@ def load_config(config_path: str | Path | None = None) -> AppConfig:
 
     _validate_config(cfg)
     return cfg
+
+
+def save_config(cfg: AppConfig, config_path: str | Path | None = None) -> Path:
+    """Validate and write ``AppConfig`` to JSON, returning the saved path."""
+    _validate_config(cfg)
+    path = Path(config_path) if config_path else DEFAULT_CONFIG_PATH
+    payload = asdict(cfg)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return path

@@ -24,6 +24,11 @@ dist/
 build/
 *.spec
 *.egg-info/
+/PypitATC.exe
+/PypitATC-Setup.exe
+installer/out/
+installer/*/bin/
+installer/*/obj/
 
 # IDE & OS files
 .vscode/
